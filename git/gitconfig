@@ -1,1 +1,7 @@
-/Users/brettbash/Dropbox/Mackup/.gitconfig
+[user]
+	name = Brett Bash
+	email = 2451501+brettbash@users.noreply.github.com
+[core]
+	excludesfile = ~/.gitignore_global
+[init]
+	defaultBranch = master
