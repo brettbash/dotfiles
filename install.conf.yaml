@@ -13,6 +13,7 @@
     ~/.config/crush: crush
     ~/.config/btop/themes: btop/themes
     ~/.config/fish/config.fish: fish/config.fish
+    ~/.config/fish/secrets.fish: fish/secrets.fish
     ~/.config/gh-dash/config.yml: git/dash/config.yml
     ~/.config/gh-dash: gh-dash
     ~/.config/ghostty: ghostty
