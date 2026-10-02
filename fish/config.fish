@@ -130,6 +130,8 @@ set -U tide_vi_mode_icon_visual 
 
 set -U tide_git_bg_color 72f1b8
 set -U tide_git_bg_color_unstable ff8b39
+set -U tide_git_bg_color_urgent 8086b7
+set -U tide_git_color_operation ffffff
 set -U tide_git_icon 
 #
 set -U tide_status_bg_color 191726
