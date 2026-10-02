@@ -8,7 +8,12 @@ return {
     },
 
     config = function()
+      require("config.markview-tables").setup()
+      require("config.markdown-links").setup()
       require("markview").setup({
+        preview = {
+          map_gx = false,
+        },
 
         experimental = {
           check_rtp = false,
@@ -422,6 +427,7 @@ return {
         },
         CheckmateCancelledAdditionalContent = { fg = "#545c7e" },
         CheckmateUncheckedMarker = { fg = "#f3e70f" },
+        CheckmateCheckedMainContent = { fg = "#8fa1e3", strikethrough = false },
         CheckmateCheckedAdditionalContent = { fg = "#545c7e" },
       },
 
