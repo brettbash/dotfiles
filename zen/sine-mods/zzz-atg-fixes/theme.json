@@ -1,0 +1,18 @@
+{
+  "id": "zzz-atg-fixes",
+  "name": "ATG Fixes",
+  "description": "Local compatibility fixes for Advanced Tab Groups on Zen 1.21+ / Firefox 145+: restores the per-group left color line and the collapse/expand animation.",
+  "author": "brettbash",
+  "version": "1.0.0",
+  "style": {
+    "chrome": "userChrome.css",
+    "content": ""
+  },
+  "scripts": {
+    "atg-fixes.uc.js": {
+      "include": ["chrome://browser/content/browser.xhtml"],
+      "loadOrder": 20
+    }
+  },
+  "fork": ["zen"]
+}

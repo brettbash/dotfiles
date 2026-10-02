@@ -1,0 +1,105 @@
+/* ==============================================================================
+ * ATG Fixes - Advanced Tab Groups compatibility CSS
+ * Loaded last (id sorts after every other Sine mod) so it wins the cascade.
+ * ============================================================================== */
+
+/* ------------------------------------------------------------------------------
+ * Tunables
+ * ---------------------------------------------------------------------------- */
+
+:root {
+  --atg-line-width: 2px;
+  --atg-line-offset: -2px;
+  --atg-line-radius: 2px;
+  --atg-line-opacity: 1;
+
+  /* Upper bound used to animate a tab's height. Must be >= the real rendered
+   * tab height or tabs get clipped; overshoot only costs a little dead time at
+   * the start of the animation. */
+  --atg-tab-height: calc(var(--tab-min-height, 36px) + 2 * var(--tab-margin-block, 2px) + 8px);
+
+  --atg-collapse-duration: 200ms;
+  --atg-collapse-easing: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* ------------------------------------------------------------------------------
+ * 1. Group color line
+ *
+ * Advanced Tab Groups draws it as `.tab-group-container::after`. Restated here
+ * with enough specificity to beat Nebula's own `.tab-group-container::after`
+ * bar (which is hard-coded to --zen-primary-color and only active when the
+ * `nebula-folder-styling` pref is on).
+ *
+ * The color itself is repaired by atg-fixes.uc.js - see that file for why
+ * --tab-group-color resolves to nothing on Zen 1.21+ without the shim.
+ * ---------------------------------------------------------------------------- */
+
+#tabbrowser-tabs tab-group:not([split-view-group]) .tab-group-container {
+  position: relative !important;
+}
+
+#tabbrowser-tabs tab-group:not([split-view-group]) .tab-group-container::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-start: var(--atg-line-offset) !important;
+  width: var(--atg-line-width) !important;
+  height: auto !important;
+  border-radius: var(--atg-line-radius) !important;
+  opacity: var(--atg-line-opacity) !important;
+  background: var(--tab-group-color) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+/* Arc-style groups deliberately have no line. */
+@media (-moz-pref("browser.tabs.groups.arc-style")) {
+  #tabbrowser-tabs tab-group:not([split-view-group]) .tab-group-container::after {
+    content: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------
+ * 2. Collapse / expand animation
+ *
+ * Advanced Tab Groups collapses a group by setting `max-height: 0` on its
+ * tabs, but nothing in Zen or Firefox declares a transition for that anymore,
+ * so the group just snaps. Give the tabs an explicit expanded height and a
+ * transition so both directions interpolate.
+ * ---------------------------------------------------------------------------- */
+
+@media not (-moz-pref("browser.tabs.groups.arc-style")) {
+  #tabbrowser-tabs
+    tab-group:not([split-view-group])
+    .tab-group-container
+    > :is(.tabbrowser-tab, tab-split-view-wrapper) {
+    max-height: var(--atg-tab-height);
+    min-height: 0;
+    overflow: hidden;
+    transition:
+      max-height var(--atg-collapse-duration) var(--atg-collapse-easing),
+      margin-block var(--atg-collapse-duration) var(--atg-collapse-easing),
+      transform var(--atg-collapse-duration) var(--atg-collapse-easing),
+      opacity calc(var(--atg-collapse-duration) * 0.75) ease;
+  }
+
+  #tabbrowser-tabs
+    tab-group:not([split-view-group])[collapsed]
+    .tab-group-container
+    > :is(.tabbrowser-tab, tab-split-view-wrapper):not([selected], [hasactivetab]) {
+    max-height: 0 !important;
+    margin-block: 0 !important;
+    opacity: 0 !important;
+    transform: translateY(-2px) !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabs
+    tab-group:not([split-view-group])
+    .tab-group-container
+    > :is(.tabbrowser-tab, tab-split-view-wrapper) {
+    transition: none !important;
+  }
+}
