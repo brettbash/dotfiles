@@ -40,6 +40,12 @@ local ENTER_MODE_CACHE_OR_FIRST = 2
 -----------------------------------------------
 
 local render_motion_setup = ya.sync(function(_)
+	if ui.render then
+		ui.render()
+	else
+		ya.render()
+	end
+
 	Status.motion = function() return ui.Span("") end
 
 	Status.children_redraw = function(self, side)
@@ -58,6 +64,12 @@ local render_motion_setup = ya.sync(function(_)
 end)
 
 local render_motion = ya.sync(function(_, motion_num, motion_cmd)
+	if ui.render then
+		ui.render()
+	else
+		ya.render()
+	end
+
 	Status.motion = function(self)
 		if not motion_num then
 			return ui.Span("")
@@ -94,6 +106,12 @@ local render_motion = ya.sync(function(_, motion_num, motion_cmd)
 end)
 
 local render_numbers = ya.sync(function(_, mode)
+	if ui.render then
+		ui.render()
+	else
+		ya.render()
+	end
+
 	Entity.number = function(_, index, total, file, hovered)
 		local idx
 		if mode == SHOW_NUMBERS_RELATIVE then

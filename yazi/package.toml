@@ -1,42 +1,42 @@
 [[plugin.deps]]
 use = "imsi32/yatline"
-rev = "c5d4b48"
-hash = "e6e98d12b1648d1894c2b560d85eeaa7"
+rev = "dc44b73"
+hash = "fa488655544e367e5439a9748d28519e"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:full-border"
-rev = "598cdb6"
-hash = "7b625412411be411153886894d9acaf"
+rev = "6229767"
+hash = "f281261ff04ad7ec867c3f802a50835f"
 
 [[plugin.deps]]
 use = "llanosrocas/githead"
-rev = "74c4ea4"
-hash = "3e8d22864bfef7452f9a106841b5268"
+rev = "317d09f"
+hash = "41dc37a724b2afd21da4f1ea6c1182d8"
 
 [[plugin.deps]]
 use = "imsi32/yatline-githead"
-rev = "f8f969e"
-hash = "4d441b38138ce6492a4e10fa349fd65"
+rev = "929e52c"
+hash = "8282baf02fcd6aac00ccad2276775358"
 
 [[plugin.deps]]
 use = "hankertrix/augment-command"
-rev = "d939163"
-hash = "e32ba0947f8ba9bc53aacfd96bd50884"
+rev = "561f6ec"
+hash = "38b093d444efe1386e0e959aa5be11f8"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:smart-filter"
-rev = "e5f00e2"
-hash = "a9d553bd19a3cd7f4eab3abaac5d67ff"
+rev = "6229767"
+hash = "d6f7351ea25a43c9b5f4315fa1e23935"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "e5f00e2"
-hash = "37ebed215c8742eada643fc2655b65e2"
+rev = "6229767"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
 use = "dedukun/relative-motions"
-rev = "9d26460"
-hash = "6c0568cfa966a5d4ac496c926975a613"
+rev = "a603d9e"
+hash = "e02a788e5b8ae0fb47fd0193dda589cc"
 
 [[plugin.deps]]
 use = "Sonico98/allmytoes"
@@ -50,8 +50,8 @@ hash = "92fbb5483657fa7976cdf4e0104e18e0"
 
 [[plugin.deps]]
 use = "boydaihungst/mediainfo"
-rev = "49f5ab7"
-hash = "6e3b5e58f985cc2d625e0030dc35b1b2"
+rev = "f1cec0b"
+hash = "7ac347602996e6038da65fd461e31a53"
 
 [[plugin.deps]]
 use = "walldmtd/blender-preview"
@@ -60,13 +60,13 @@ hash = "cf3f2d8fab12595e6f09a6cca4734bf4"
 
 [[plugin.deps]]
 use = "ruudjhuu/f3d-preview"
-rev = "76d115d"
-hash = "6b2008327d65fe374d99f6b6ff007cba"
+rev = "33ce345"
+hash = "5368a9f95ebeb613d9a2614d594a185c"
 
 [[plugin.deps]]
 use = "uhs-robert/recycle-bin"
-rev = "fa68711"
-hash = "8714306b5cac6359edbacbf545fbd691"
+rev = "fe48a02"
+hash = "edd449b02a169bd8fee052be96a31823"
 
 [[plugin.deps]]
 use = "MasouShizuka/close-and-restore-tab"
@@ -75,8 +75,8 @@ hash = "1493e40f8f4f222c9ecb24cf85ccabd2"
 
 [[plugin.deps]]
 use = "AnirudhG07/plugins-yazi:copy-file-contents"
-rev = "71545f4"
-hash = "f8530ee84fee95dbcc26bb1d8d8019c7"
+rev = "3f4f1a3"
+hash = "421263a8558fbd2fdb07a75f074cc6e3"
 
 [[plugin.deps]]
 use = "wylie102/duckdb"
@@ -85,7 +85,7 @@ hash = "87b9233a74325e95011670ed20bbd0d4"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:jump-to-char"
-rev = "598cdb6"
+rev = "6229767"
 hash = "7a4b4237223aaa94e589d1c01a23542a"
 
 [flavor]
