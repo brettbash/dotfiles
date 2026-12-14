@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Open the database of a Laravel Herd (or WordPress) project in vi-sql.
+
+Usage:
+  herd-db [path]            open the project's database in vi-sql (joins the
+                            background session if one is already running it)
+  herd-db --dsn [path]      print the resolved DSN
+  herd-db --start [path]    run vi-sql headless in tmux so its MCP server
+                            (http://127.0.0.1:9741/mcp) is up for AI tools
+  herd-db --stop            stop the background session
+  herd-db --status          show the background session and MCP state
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import quote
+
+SESSION = "vi-sql"
+MCP_PORT = 9741
+HERD_PHP = Path.home() / "Library/Application Support/Herd/bin/php"
+STATE_FILE = Path.home() / "Library/Application Support/vi-sql/state.yaml"
+
+PHP_RESOLVER = r"""
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$name = config('database.default');
+$conn = config("database.connections.$name");
+$conn['name'] = $name;
+echo "\n__HERD_DB__" . json_encode($conn);
+"""
+
+
+def die(message):
+    print(f"herd-db: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def find_root(start):
+    path = Path(start).expanduser().resolve()
+    for candidate in [path, *path.parents]:
+        if (candidate / "artisan").is_file():
+            return candidate, "laravel"
+        if (candidate / "config/application.php").is_file() and (candidate / "web").is_dir():
+            return candidate, "bedrock"
+        bedrock_web = (candidate.parent / "config/application.php").is_file()
+        if (candidate / "wp-config.php").is_file() and not bedrock_web:
+            return candidate, "wordpress"
+    die(f"no Laravel or WordPress project found at or above {path}")
+
+
+def parse_env(file):
+    values = {}
+    if not file.is_file():
+        return values
+    for raw in file.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.removeprefix("export ").strip()
+        value = value.strip()
+        if value[:1] in ("'", '"') and value[-1:] == value[:1] and len(value) > 1:
+            quote_char, value = value[0], value[1:-1]
+            if quote_char == '"':
+                value = re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), ""), value)
+        else:
+            value = re.sub(r"\s+#.*$", "", value)
+            value = re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), ""), value)
+        values[key] = value
+    return values
+
+
+def php_binary():
+    if HERD_PHP.exists():
+        return str(HERD_PHP)
+    return shutil.which("php") or die("php not found (is Herd installed?)")
+
+
+def laravel_config(root):
+    try:
+        result = subprocess.run(
+            [php_binary(), "-r", PHP_RESOLVER],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        marker = result.stdout.rfind("__HERD_DB__")
+        if marker != -1:
+            return json.loads(result.stdout[marker + len("__HERD_DB__"):])
+    except (subprocess.SubprocessError, json.JSONDecodeError):
+        pass
+
+    env = parse_env(root / ".env")
+    if env.get("DB_URL"):
+        return {"url": env["DB_URL"]}
+    driver = env.get("DB_CONNECTION", "sqlite")
+    config = {
+        "driver": driver,
+        "host": env.get("DB_HOST", "127.0.0.1"),
+        "port": env.get("DB_PORT", {"pgsql": "5432", "sqlsrv": "1433"}.get(driver, "3306")),
+        "database": env.get("DB_DATABASE", "laravel"),
+        "username": env.get("DB_USERNAME", "root"),
+        "password": env.get("DB_PASSWORD", ""),
+    }
+    if driver == "sqlite":
+        config["database"] = env.get("DB_DATABASE", str(root / "database/database.sqlite"))
+    return config
+
+
+def wordpress_config(root, kind):
+    if kind == "bedrock":
+        env = parse_env(root / ".env")
+        if env.get("DATABASE_URL"):
+            return {"url": env["DATABASE_URL"]}
+        name, user, password, host = (
+            env.get("DB_NAME", ""),
+            env.get("DB_USER", "root"),
+            env.get("DB_PASSWORD", ""),
+            env.get("DB_HOST", "127.0.0.1"),
+        )
+    else:
+        source = (root / "wp-config.php").read_text()
+
+        def define(key, default=""):
+            match = re.search(rf"define\(\s*['\"]{key}['\"]\s*,\s*['\"]([^'\"]*)['\"]", source)
+            return match.group(1) if match else default
+
+        name, user, password, host = (
+            define("DB_NAME"),
+            define("DB_USER", "root"),
+            define("DB_PASSWORD"),
+            define("DB_HOST", "127.0.0.1"),
+        )
+    port = "3306"
+    if ":" in host:
+        host, port = host.rsplit(":", 1)
+    return {
+        "driver": "mysql",
+        "host": host,
+        "port": port,
+        "database": name,
+        "username": user,
+        "password": password,
+    }
+
+
+def build_dsn(config, root):
+    if config.get("url"):
+        url = config["url"]
+        return re.sub(r"^pgsql://", "postgres://", re.sub(r"^mariadb://", "mysql://", url))
+
+    driver = config.get("driver", "sqlite")
+    if driver == "sqlite":
+        database = config.get("database") or "database/database.sqlite"
+        path = Path(database)
+        if not path.is_absolute():
+            path = root / path
+        if not path.exists():
+            die(f"sqlite database not found: {path}")
+        return f"file:{path}"
+
+    host = config.get("host") or "127.0.0.1"
+    if host == "localhost":
+        host = "127.0.0.1"
+    auth = quote(str(config.get("username") or "root"), safe="")
+    if config.get("password"):
+        auth += ":" + quote(str(config["password"]), safe="")
+    database = quote(str(config.get("database") or ""), safe="")
+
+    if driver in ("mysql", "mariadb"):
+        return f"mysql://{auth}@{host}:{config.get('port') or 3306}/{database}"
+    if driver == "pgsql":
+        sslmode = config.get("sslmode") or "disable"
+        return f"postgres://{auth}@{host}:{config.get('port') or 5432}/{database}?sslmode={sslmode}"
+    if driver == "sqlsrv":
+        return f"sqlserver://{auth}@{host}:{config.get('port') or 1433}?database={database}"
+    die(f"unsupported database driver: {driver}")
+
+
+def resolve(path):
+    root, kind = find_root(path)
+    config = laravel_config(root) if kind == "laravel" else wordpress_config(root, kind)
+    return root, build_dsn(config, root)
+
+
+def saved_dsn(name):
+    if not STATE_FILE.is_file():
+        return None
+    for block in re.split(r"\n\s*- id:", STATE_FILE.read_text()):
+        if re.search(rf"^\s*name:\s*[\"']?{re.escape(name)}[\"']?\s*$", block, re.M):
+            match = re.search(r"^\s*dsn:\s*[\"']?(.*?)[\"']?\s*$", block, re.M)
+            return match.group(1) if match else ""
+    return None
+
+
+def connection_name(root, dsn):
+    name = re.sub(r"[^a-z0-9_-]+", "-", root.name.lower()).strip("-") or "herd"
+    existing = saved_dsn(name)
+    if existing is None or existing == dsn:
+        return name
+    return f"{name}-{hashlib.sha1(dsn.encode()).hexdigest()[:6]}"
+
+
+def tmux(*args, check=False):
+    return subprocess.run(["tmux", *args], capture_output=True, text=True, check=check)
+
+
+def session_running():
+    return tmux("has-session", "-t", f"={SESSION}").returncode == 0
+
+
+def session_project():
+    result = tmux("show-options", "-v", "-t", SESSION, "@herd_db_root")
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def session_attached():
+    result = tmux("display-message", "-p", "-t", SESSION, "#{session_attached}")
+    return result.stdout.strip() not in ("", "0")
+
+
+def mcp_listening():
+    with socket.socket() as sock:
+        sock.settimeout(0.3)
+        return sock.connect_ex(("127.0.0.1", MCP_PORT)) == 0
+
+
+def stop_session():
+    if session_running():
+        tmux("kill-session", "-t", f"={SESSION}")
+        for _ in range(30):
+            if not mcp_listening():
+                break
+            time.sleep(0.1)
+
+
+def start(path):
+    root, dsn = resolve(path)
+    if session_running():
+        if session_project() == str(root):
+            print(f"vi-sql already running for {root.name} (tmux session '{SESSION}')")
+            return
+        if session_attached():
+            die(f"session '{SESSION}' is open on {session_project()}; close it first")
+        stop_session()
+    if mcp_listening():
+        die(f"port {MCP_PORT} is taken by another vi-sql; close it so the MCP server can bind")
+
+    name = connection_name(root, dsn)
+    command = f"cd {quote_shell(str(root))} && exec vi-sql --connect {quote_shell(f'{name}={dsn}')}"
+    tmux("new-session", "-d", "-s", SESSION, "-x", "220", "-y", "60", "--", "/bin/sh", "-c", command, check=True)
+    tmux("set-option", "-t", SESSION, "@herd_db_root", str(root))
+    for _ in range(100):
+        if mcp_listening():
+            print(f"vi-sql running for {root.name} ({name}), MCP at http://127.0.0.1:{MCP_PORT}/mcp")
+            return
+        if not session_running():
+            die("vi-sql exited during startup; see /tmp/vi-sql.log")
+        time.sleep(0.1)
+    die("vi-sql started but the MCP server never came up; see /tmp/vi-sql.log")
+
+
+def quote_shell(value):
+    return "'" + value.replace("'", "'\\''") + "'"
+
+
+def attach():
+    if os.environ.get("TMUX"):
+        os.execvp("tmux", ["tmux", "switch-client", "-t", f"={SESSION}"])
+    os.execvp("tmux", ["tmux", "attach-session", "-t", f"={SESSION}"])
+
+
+def open_interactive(path):
+    root, dsn = resolve(path)
+    if session_running():
+        if session_project() == str(root):
+            attach()
+        if not session_attached():
+            stop_session()
+    name = connection_name(root, dsn)
+    os.chdir(root)
+    os.execvp("vi-sql", ["vi-sql", "--connect", f"{name}={dsn}"])
+
+
+def status():
+    if session_running():
+        print(f"session '{SESSION}': {session_project() or 'unknown project'}"
+              f" ({'attached' if session_attached() else 'detached'})")
+    else:
+        print(f"session '{SESSION}': not running")
+    state = "listening" if mcp_listening() else "down"
+    print(f"mcp http://127.0.0.1:{MCP_PORT}/mcp: {state}")
+
+
+def main(argv):
+    flags = [arg for arg in argv if arg.startswith("-")]
+    paths = [arg for arg in argv if not arg.startswith("-")]
+    path = paths[0] if paths else os.getcwd()
+    flag = flags[0] if flags else ""
+
+    if flag in ("-h", "--help"):
+        print(__doc__.strip())
+    elif flag == "--dsn":
+        print(resolve(path)[1])
+    elif flag == "--start":
+        start(path)
+    elif flag == "--stop":
+        stop_session()
+    elif flag == "--status":
+        status()
+    elif flag:
+        die(f"unknown option {flag} (see --help)")
+    else:
+        open_interactive(path)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

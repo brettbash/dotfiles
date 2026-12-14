@@ -1,0 +1,34 @@
+[session]
+asked = true
+browser = "firefox:/Users/medea/Library/Application Support/zen/Profiles/20wr7p8w.Default (release)"
+cookies_file = ""
+
+[player]
+mode = "window"
+max_height = 2160
+prefer_codec = ""
+hwdec = true
+language = "subtitles"
+sub_lang = "en"
+background_audio = true
+sponsorblock = true
+
+[media]
+video_dirs = ["~/Videos"]
+music_dirs = ["~/Music"]
+
+[ui]
+icons = "nerd"
+lang = "en"
+thumbnails = true
+mouse = true
+splash = true
+check_updates = true
+hide_shorts = true
+notify_new = true
+favorites_first = true
+
+[effects]
+startup = true
+pages = true
+dialogs = true
