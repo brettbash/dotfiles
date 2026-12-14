@@ -21,6 +21,7 @@
     ~/.config/lazygit: lazygit
     ~/.config/marksman: marksman
     ~/.config/mc/ini: mc/ini
+    ~/.config/mpv: mpv
     ~/.config/nvim: vim
     ~/.config/slk: slk
     ~/.config/stig: stig
@@ -28,6 +29,7 @@
     ~/.config/timewarrior: timewarrior
     ~/.config/tuisky: tuisky
     ~/.config/vifm: vifm
+    ~/.config/vimma/config.toml: vimma/config.toml
     ~/.config/yazi: yazi
     ~/.gitconfig: git/gitconfig
     ~/.gitignore_global: git/gitignore_global
@@ -43,9 +45,25 @@
     ~/.tmux.conf: tmux/tmux.conf
     ~/.wezterm: wezterm
     ~/Library/Application Support/lazysql/config.toml: lazysql/config.toml
+    ~/Library/Application Support/tubetui/config.toml: tubetui/config.toml
+    ~/Library/Application Support/vi-sql/config.yaml: vi-sql/config.yaml
+    ~/Library/Application Support/vi-sql/styles/cyberblade-84.yaml: vi-sql/styles/cyberblade-84.yaml
+    ~/.local/bin/herd-db: vi-sql/herd-db
     ~/Library/Application Support/org.christo-auer.eilmeldung/config.toml: eilmeldung/config.toml
     ~/Library/Application Support/tenere: tenere
     # ~/Library/Application Support/zen/Profiles/get7dqs1.default-release/chrome/modules: zen/modules
     # ~/Library/Application Support/zen/Profiles/get7dqs1.default-release/chrome/userChrome.css: zen/userChrome.css
+    # Hecate
     ~/Library/Application Support/zen/Profiles/get7dqs1.default-release/chrome/UserContent.css: zen/UserContent.css
+    # Medea
+    ~/Library/Application Support/zen/Profiles/20wr7p8w.Default (release)/chrome/UserContent.css: zen/UserContent.css
+    ~/Library/Application Support/Vimma/Profiles/8uwq57do.default-vimma/chrome/userChrome.css: vimma/chrome/userChrome.css
+    ~/Library/Application Support/Vimma/Profiles/8uwq57do.default-vimma/chrome/userContent.css: vimma/chrome/userContent.css
+    ~/Library/Application Support/Vimma/Profiles/8uwq57do.default-vimma/chrome/zen-content.css: zen/UserContent.css
+    ~/Library/Application Support/Vimma/Profiles/8uwq57do.default-vimma/chrome/start-logo.gif: vim/animations/rei-ayanami-evangelion.gif
+    ~/Library/Application Support/Vimma/Profiles/8uwq57do.default-vimma/user.js: vimma/user.js
+
     ~/Library/Preferences/aerc: aerc
+- shell:
+    - command: mkdir -p ~/Library/Keyboard\ Layouts && cp keyboard/*.keylayout ~/Library/Keyboard\ Layouts/
+      description: Installing keyboard layouts
