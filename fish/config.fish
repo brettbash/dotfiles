@@ -72,6 +72,76 @@ fish_add_path $HOME/.tmux/plugins/t-smart-tmux-session-manager/bin
 
 # NodeJS
 set -gx PATH node_modules/.bin $PATH
+
+# NVM (nvm-sh is bash-only: run it in bash, then import the env it leaves behind)
+set -gx NVM_DIR $HOME/.nvm
+
+function nvm --description 'Node Version Manager (nvm-sh via bash)'
+    if not test -s $NVM_DIR/nvm.sh
+        echo "nvm: $NVM_DIR/nvm.sh not found" >&2
+        return 1
+    end
+    set -l envfile (mktemp)
+    bash -c 'source "$NVM_DIR/nvm.sh" --no-use; nvm "$@"; rc=$?; env -0 > "$0"; exit $rc' $envfile $argv
+    set -l code $status
+    set -l imported
+    for line in (string split0 < $envfile)
+        set -l kv (string split -m 1 = -- $line)
+        switch $kv[1]
+            case PATH MANPATH
+                set -gx $kv[1] (string split : -- $kv[2])
+                set -a imported $kv[1]
+            case NVM_BIN NVM_INC
+                set -gx $kv[1] $kv[2]
+                set -a imported $kv[1]
+        end
+    end
+    for var in MANPATH NVM_BIN NVM_INC
+        contains $var $imported; or set -e $var
+    end
+    rm -f $envfile
+    return $code
+end
+
+complete -c nvm -f -n __fish_use_subcommand -a 'install uninstall use exec run current ls ls-remote version version-remote deactivate alias unalias install-latest-npm reinstall-packages which cache unload'
+complete -c nvm -f -n '__fish_seen_subcommand_from use uninstall exec run which' -a '(path basename $NVM_DIR/versions/node/v* 2>/dev/null) system default node lts/\*'
+
+function __nvm_find_nvmrc
+    set -l dir $PWD
+    while true
+        test -f $dir/.nvmrc; and echo $dir/.nvmrc; and return 0
+        test "$dir" = /; and return 1
+        set dir (path dirname $dir)
+    end
+end
+
+function __nvm_auto_use --on-variable PWD
+    status is-interactive; or return
+    test -s $NVM_DIR/nvm.sh; or return
+    set -l nvmrc (__nvm_find_nvmrc)
+    if test -n "$nvmrc"
+        test "$nvmrc" = "$__nvm_active_rc"; and return
+        set -g __nvm_active_rc $nvmrc
+        nvm use --silent; or echo "nvm: run 'nvm install' for $nvmrc" >&2
+    else if set -q __nvm_active_rc
+        set -e __nvm_active_rc
+        test -s $NVM_DIR/alias/default; and nvm use --silent default
+    end
+end
+
+if status is-interactive; and test -s $NVM_DIR/alias/default
+    set -l want (string trim < $NVM_DIR/alias/default | string replace -r '^v' '')
+    set -l bins $NVM_DIR/versions/node/v$want/bin $NVM_DIR/versions/node/v$want.*/bin
+    if string match -qr '^[0-9.]+$' -- $want; and set -q bins[1]
+        set -l bin (printf '%s\n' $bins | sort -V | tail -n 1)
+        set -gx NVM_BIN $bin
+        set -gx NVM_INC (path dirname $bin)/include/node
+        fish_add_path -gPm $bin
+    else
+        nvm use --silent default
+    end
+end
+__nvm_auto_use
 # Herd
 # fish_add_path -U $HOME/Library/Application\ Support/Herd/bin/
 
@@ -151,3 +221,14 @@ set -U tide_time_bg_color ff7edb
 set -U tide_time_color 191726
 
 zoxide init fish | source
+
+# bun
+set --export BUN_INSTALL "$HOME/.bun"
+set --export PATH $BUN_INSTALL/bin $PATH
+
+# pnpm
+set -gx PNPM_HOME "$HOME/Library/pnpm"
+if test "$PATH[1]" != "$PNPM_HOME/bin"
+    set -gx PATH "$PNPM_HOME/bin" $PATH
+end
+# pnpm end
