@@ -117,13 +117,29 @@ function M.setup()
 
   local renderer = require("markview.renderers.markdown")
   local original_render_table = renderer.table
-  local original_output = renderer.output
+  local md_str = require("markview.renderers.markdown.tostring")
+  local original_tostring = md_str.tostring
 
-  renderer.output = function(text, buffer)
-    local normalized = map_links(text, function(link)
+  local depth = 0
+  md_str.tostring = function(buffer, text, update_cache)
+    local normalized = map_links(text or "", function(link)
       return link:gsub("[%[%]]", "X")
     end)
-    return original_output(normalized, buffer)
+    depth = depth + 1
+    local config = depth > 1 and md_str.cached_config or nil
+    local tags = config and config.tags
+    if config then
+      config.tags = nil
+    end
+    local ok, result = pcall(original_tostring, buffer, normalized, update_cache)
+    if config then
+      config.tags = tags
+    end
+    depth = depth - 1
+    if not ok then
+      error(result, 0)
+    end
+    return result
   end
 
   renderer.table = function(buffer, item)
@@ -217,7 +233,13 @@ function M.setup()
     root:for_each_tree(function(tree, language_tree)
       local language = language_tree:lang()
       local content, sorted = {}, {}
-      if languages[language] and not parser.should_ignore(tree) then
+      local ignored
+      if language == "yaml" and parser.should_ignore_yaml then
+        ignored = parser.should_ignore_yaml(root, tree)
+      else
+        ignored = parser.should_ignore(tree)
+      end
+      if languages[language] and not ignored then
         content, sorted = require("markview.parsers." .. language).parse(buffer, tree, from, to)
         parser.create_ignore_range(language, sorted)
       end

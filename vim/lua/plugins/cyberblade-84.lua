@@ -53,6 +53,7 @@ return {
     local yellow3 = "#ffefae"
 
     local orange = "#ff8b39"
+    local orange_glow = "#352112"
     local red = "#f97e72"
     local red1 = "#fe4450"
 
@@ -246,6 +247,7 @@ return {
         hl["@markup.heading.1.markdown"] = { fg = magenta, italic = true }
         hl["@markup.heading.2.markdown"] = { fg = yellow, italic = true }
         hl["@markup.heading.3.markdown"] = { fg = teal, italic = true }
+        hl["@markup.raw.markdown_inline"] = { fg = orange }
         hl.MarkviewTableBorder = { fg = cyan }
         hl.MarkviewTableHeader = { fg = magenta }
         hl.MarkviewDivider = { fg = blue3 }
@@ -255,9 +257,9 @@ return {
         hl.MarkviewCheckboxChecked = { fg = cyan }
         hl.MarkviewFrontMatter = { bg = black }
         hl.MarkviewFrontMatterFg = { fg = cyan }
-        hl.MarkviewCodeInfo = { bg = black }
-        hl.MarkviewInlineCode = { bg = black }
-        hl.MarkviewCode = { bg = black }
+        hl.MarkviewCodeInfo = { fg = fg_dark }
+        hl.MarkviewInlineCode = { fg = orange, bg = orange_glow }
+        hl.MarkviewCode = { bg = orange_glow }
 
         hl.MarkdownIcon0 = { fg = magenta }
         hl.MarkdownIcon1 = { fg = yellow1 }

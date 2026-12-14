@@ -71,6 +71,18 @@ vim.g.clipboard = {
   cache_enabled = true,
 }
 
+vim.filetype.add({
+  extension = { njk = "twig" },
+  pattern = {
+    [".*%.html"] = function(_, bufnr)
+      local first = vim.api.nvim_buf_get_lines(bufnr, 0, 1, false)[1] or ""
+      if first:match("^%s*{%%%-?%s*extends%s") then
+        return "twig"
+      end
+    end,
+  },
+})
+
 -- Prevent "unknown scheme" LSP errors on non-file buffers (dashboard, oil, etc.)
 local _orig_lsp_start = vim.lsp.start
 vim.lsp.start = function(config, opts)

@@ -34,7 +34,7 @@ return {
         { autocommand = "TermOpen", sound = "Klink.wav" },
       },
     },
-    get_binary_method = "build",
+    get_binary_method = "download",
     volume = 60,
   },
   config = function(_, opts)

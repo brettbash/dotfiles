@@ -1,7 +1,7 @@
 return {
   {
     "OXY2DEV/markview.nvim",
-    branch = "dev",
+    branch = "main",
     lazy = false,
     preview = {
       icon_provider = "mini",
@@ -13,6 +13,9 @@ return {
       require("markview").setup({
         preview = {
           map_gx = false,
+          condition = function()
+            return nil
+          end,
         },
 
         experimental = {
@@ -100,6 +103,39 @@ return {
 
                 hl = "MarkviewDivider",
               },
+            },
+          },
+
+          code_blocks = {
+            border_hl = "MarkviewCodeInfo",
+            info_hl = "MarkviewCodeInfo",
+
+            label_hl = function(_, item)
+              local icon_hl = require("markview.filetypes").get(item.language).icon_hl or "MarkviewIcon0"
+              local label_hl = icon_hl .. "Label"
+              local icon = vim.api.nvim_get_hl(0, { name = icon_hl, link = false })
+
+              vim.api.nvim_set_hl(0, label_hl, { fg = icon.fg, bg = "#251c2e" })
+
+              return label_hl
+            end,
+
+            default = {
+              block_hl = "MarkviewCodeClear",
+              pad_hl = "MarkviewCodeClear",
+            },
+
+            ["diff"] = {
+              block_hl = function(_, line)
+                if line:match("^%+") then
+                  return "MarkviewPalette4"
+                elseif line:match("^%-") then
+                  return "MarkviewPalette1"
+                end
+
+                return "MarkviewCodeClear"
+              end,
+              pad_hl = "MarkviewCodeClear",
             },
           },
 
