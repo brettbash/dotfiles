@@ -1,0 +1,16 @@
+/* Zen's devtools theme (linked into the profile as zen-content.css). */
+@import url("zen-content.css");
+
+/* Start page: Rei in place of the Vimma logo. start-logo.gif is linked
+ * into the profile chrome/ dir from vim/animations (install.conf.yaml). */
+@-moz-document url("chrome://browser/content/vimma/start/start.html") {
+  .vimma-logo {
+    width: 40vmin !important;
+    aspect-ratio: 498 / 370 !important;
+    background: url("start-logo.gif") center / contain no-repeat;
+  }
+
+  .vimma-logo > span {
+    display: none !important;
+  }
+}

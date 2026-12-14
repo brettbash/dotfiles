@@ -1,0 +1,194 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║                                                                      ║
+# ║                  🌃 V I M M A  //  CYBERBLADE 🌃                     ║
+# ║                                                                      ║
+# ║        💜 Vim keys for the page, tmux keys for the window 💜         ║
+# ║         Linked to ~/.config/vimma/config.toml by dotbot              ║
+# ║         Reloads within 2s of a save; `:source` forces it             ║
+# ║         Every setting: https://vimma.dev/docs/settings/              ║
+# ║                                                                      ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
+# ── Prefix // Same muscle memory as tmux (C-a, not C-b) ──────────────────
+[keys]
+prefix = "ctrl+a"
+
+# tmux: prefix | splits side by side, prefix - stacks (Vimma keeps v too)
+split_vertical = ["prefix+|", "prefix+v"]
+split_horizontal = ["prefix+minus"]
+
+# ── Planck Enter layer // Hold Enter + a key, same as tmux ──────────────
+# QMK (qmk/planck/keymap.c _ENTER) sends ctrl+a then 0-8, arrows, r.
+# tmux windows count from 0, Vimma tabs from 1: shift by one so the same
+# Planck key lands on the same slot (A = first, R = second, ... C = ninth).
+select_tab_1 = ["prefix+0", "meta+1"]
+select_tab_2 = ["prefix+1", "meta+2"]
+select_tab_3 = ["prefix+2", "meta+3"]
+select_tab_4 = ["prefix+3", "meta+4"]
+select_tab_5 = ["prefix+4", "meta+5"]
+select_tab_6 = ["prefix+5", "meta+6"]
+select_tab_7 = ["prefix+6", "meta+7"]
+select_tab_8 = ["prefix+7", "meta+8"]
+select_tab_9 = ["prefix+8"]
+select_last_tab = ["prefix+9", "meta+9"]
+
+# Enter + N/E/I/O: prefix + arrows, as tmux's select-pane
+focus_pane_left = ["prefix+h", "prefix+left"]
+focus_pane_down = ["prefix+j", "prefix+down"]
+focus_pane_up = ["prefix+k", "prefix+up"]
+focus_pane_right = ["prefix+l", "prefix+right"]
+
+# Enter + Z: prefix r reloads config like tmux; resize mode moves to R
+reload_config = ["prefix+r"]
+resize_mode = ["prefix+shift+r"]
+edit_config = ["prefix+shift+e"]
+
+# tmux: prefix t opens the session picker; here it's the workspace picker.
+# Temporary-container tabs (default prefix t) move to prefix ctrl+t.
+workspace_picker = ["prefix+w", "prefix+t"]
+temporary_tab = ["prefix+ctrl+t"]
+
+# Zen's ^⌘I opens the developer tools; Firefox's keys stay as backups
+devtools = ["ctrl+meta+i", "ctrl+shift+i", "f12"]
+
+# ── Modal // Vim layer ───────────────────────────────────────────────────
+[modal]
+timeout_ms = 800
+hint_chars = "asdfghjkl"
+
+# Vimium's o / O: the address bar (history, bookmarks, open tabs, search)
+# in this tab, or a fresh tab with it focused. Same feel as Arc/Zen's bar.
+[modal.normal]
+"o" = "urlbar.focus"
+"O" = "tab.new"
+
+# Vimium's X: x closes a tab, X reopens the last closed one. Firefox keeps a
+# stack of closed tabs, so each X walks one further back (5 closes, 5 X's).
+"X" = "tab.restore"
+
+# tmux harpoon: alt + home-row letter jumps to a workspace by place, in the
+# same @harpoon_map order (a=1, r=2, s=3, t=4 ...). Option composes on macOS,
+# so Vimma sees the character, not alt+letter. n/e/i/u are dead keys:
+# hammerspoon/vimma.lua resends them as shift+option (˜ ´ ˆ ¨).
+"å" = ":workspace 1"  # alt+a
+"®" = ":workspace 2"  # alt+r
+"ß" = ":workspace 3"  # alt+s
+"†" = ":workspace 4"  # alt+t
+"©" = ":workspace 5"  # alt+g
+"µ" = ":workspace 6"  # alt+m
+"˜" = ":workspace 7"  # alt+n
+"´" = ":workspace 8"  # alt+e
+"ˆ" = ":workspace 9"  # alt+i
+"ø" = ":workspace 10"  # alt+o
+"œ" = ":workspace 11"  # alt+q
+"∑" = ":workspace 12"  # alt+w
+"ƒ" = ":workspace 13"  # alt+f
+"π" = ":workspace 14"  # alt+p
+"∫" = ":workspace 15"  # alt+b
+"∆" = ":workspace 16"  # alt+j
+"¬" = ":workspace 17"  # alt+l
+"¨" = ":workspace 18"  # alt+u
+"¥" = ":workspace 19"  # alt+y
+"Ω" = ":workspace 20"  # alt+z
+"≈" = ":workspace 21"  # alt+x
+"ç" = ":workspace 22"  # alt+c
+"∂" = ":workspace 23"  # alt+d
+"√" = ":workspace 24"  # alt+v
+"˚" = ":workspace 25"  # alt+k
+"˙" = ":workspace 26"  # alt+h
+
+# ── Scroll // j/k/h/l step in CSS px (default 60, max 2000) ─────────────
+# 60 was one Vimium step and felt slow; 160 moves ~6 text lines a press.
+[scroll]
+step = 160
+
+# ── Window // Tab line always up, like the tmux window list ─────────────
+[ui]
+toolbar = "hidden"
+tabline = "always"
+tabline_width = 18
+
+[panel]
+numbers = "hybrid"
+
+# ── Workspaces // Sorted like tmux sessions: alt+a, alt+r, alt+s ... ─────
+# File order IS workspace order (and the alt jump number). Move a table
+# to reorder. Runtime-made workspaces follow these; agent is always last.
+
+[workspaces."サイバースペース 👻️"]  # alt+a
+color = "yellow"
+icon = "circle"
+
+[workspaces."PAO ⚽️"]  # alt+r
+color = "yellow"
+icon = "circle"
+
+# ── Routes // Links to these sites open in their workspace ──────────────
+# A bare domain also matches every subdomain (www., artist.bandcamp.com).
+[[routes]]
+domain = "youtube.com"
+workspace = "サイバースペース 👻️"
+
+[[routes]]
+domain = "bandcamp.com"
+workspace = "サイバースペース 👻️"
+
+[[routes]]
+domain = "biblegateway.com"
+workspace = "サイバースペース 👻️"
+
+[[routes]]
+domain = "metal-archives.com"
+workspace = "サイバースペース 👻️"
+
+# ── Theme // Cyberblade: neon, chrome, void ─────────────────────────────
+# Same font stack as Ghostty: Monocraft first (ligatures on), Nerd Font
+# glyphs from DepartureMono, Japanese from Madou Futo Maru Gothic.
+[theme]
+source = "file"
+name = "vimma"
+appearance = "dark"
+font = "Monocraft, DepartureMono Nerd Font, Madou Futo Maru Gothic, monospace"
+font_size = 11
+
+# Every palette key is set, so none of Vimma's built-in aqua leaks through.
+# Badges: normal = accent, insert = green, visual = magenta, command =
+# yellow, hint = orange, element = bright_magenta, help = cyan, panel =
+# blue, resize = brown, prefix = red, pdf outline = bright_blue.
+[theme.colors]
+mode = "dark"
+accent = "#FF63FD"
+selection = "#3d2c5c"
+muted = "#6971a2"
+background = "#2a2139"
+dark_background = "#2a2139"
+darker_background = "#251c2e"
+lighter_background = "#463465"
+foreground = "#a8c7fa"
+dark_foreground = "#6971a2"
+light_foreground = "#ffefae"
+bright_foreground = "#8BFFFF"
+red = "#fe4450"
+yellow = "#FFFFB0"
+orange = "#ff8b39"
+green = "#72f1b8"
+cyan = "#8BFFFF"
+blue = "#55beff"
+magenta = "#FF63FD"
+brown = "#97e736"
+bright_red = "#ff6b74"
+bright_yellow = "#e5fe5d"
+bright_green = "#7ee787"
+bright_cyan = "#6ff6fb"
+bright_blue = "#55beff"
+bright_magenta = "#a17fff"
+
+# ── Agents // Crush drives the `agent` workspace over MCP ───────────────
+# crush.json runs `vimma-ctl mcp`. On here so no `:mcp on` per session;
+# every request still asks: y once, a until Crush quits, 15a for 15 min,
+# n deny. prefix A answers a waiting one (none: revokes every grant).
+[mcp]
+enabled = true
+workspace = "agent"
+notify = true
+ask_timeout = 50

@@ -1,0 +1,228 @@
+/* ╔══════════════════════════════════════════════════════════════════════╗
+ * ║                                                                      ║
+ * ║            🌃 V I M M A  //  USERCHROME  //  CYBERBLADE 🌃           ║
+ * ║                                                                      ║
+ * ║   Vimma's [theme] font only reaches its own bars and pickers, so     ║
+ * ║   the address bar and its dropdown follow it from here. Needs        ║
+ * ║   toolkit.legacyUserProfileCustomizations.stylesheets (user.js).     ║
+ * ║                                                                      ║
+ * ╚══════════════════════════════════════════════════════════════════════╝ */
+
+#urlbar,
+#urlbar *,
+.urlbarView,
+.urlbarView * {
+  font-family: var(
+    --vimma-font,
+    "Monocraft",
+    "DepartureMono Nerd Font",
+    "Madou Futo Maru Gothic",
+    monospace
+  ) !important;
+}
+
+/* 11px to match [theme] font_size. Firefox sizes the dropdown's rows in em
+ * off this box, and its secondary text (URLs, actions) at 0.85em: held at
+ * 1em so Monocraft never lands between pixel sizes and blurs. */
+#urlbar,
+.urlbarView {
+  font-size: 11px !important;
+  --urlbarview-small-font-size: 1em !important;
+}
+
+/* The ● before the workspace name (status bar + side panel header) is
+ * hardcoded, not `icon`. Paint it out and draw ⛧ over its cell in the
+ * workspace colour. Magenta = the private workspace's ◆, left alone
+ * (purple workspaces share that token, so they keep the ●). */
+.vimma-sb-segment[data-segment="workspace"]:not(
+    [style*="--vimma-text-magenta"]
+  ),
+.vimma-panel-dot:not([style*="--vimma-text-magenta"]) {
+  position: relative;
+
+  &::first-letter {
+    color: transparent;
+  }
+
+  &::before {
+    content: "⛧";
+    position: absolute;
+    inset-inline-start: 0;
+  }
+}
+
+/* The status bar's workspace sits in a powerline block (below): the ⛧
+ * moves in past the block's notch, onto the ● it covers. */
+.vimma-sb-segment[data-segment="workspace"]::before {
+  inset-inline-start: 2ch !important;
+}
+
+/* ╔══════════════════════════════════════════════════════════════════════╗
+ * ║                                                                      ║
+ * ║            ⛧ P O W E R L I N E  //  TMUX'S ARROWS, IN CSS ⛧          ║
+ * ║                                                                      ║
+ * ║   Same shapes and colours as tmux/conf/06-theme.conf: a yellow 👽    ║
+ * ║   chip, windows as purple chevrons, the current one cyan/magenta.    ║
+ * ║   Arrows are clip-paths 1ch wide (one terminal cell), not glyphs,    ║
+ * ║   so they sit pixel-true at any height. Vimma fits both bars in      ║
+ * ║   columns (2 of padding per tab); these blocks take ~3 more, so a    ║
+ * ║   full line can clip a few columns off its last tab at the edge.     ║
+ * ║                                                                      ║
+ * ╚══════════════════════════════════════════════════════════════════════╝ */
+
+:root {
+  --cb-pl-gap: 6px;
+  /* Both bars (Vimma's default is 20px). The status bar's height is a
+   * :root token other UI at the window's foot reads, so it changes there,
+   * except where Vimma zeroes it (page fullscreen, customizing). */
+  --cb-bar-height: 28px;
+
+  &:not([inDOMFullscreen], [customizing]) {
+    --vimma-statusbar-height: var(--cb-bar-height) !important;
+  }
+  --cb-pl-void: #191726;
+  --cb-pl-window: #5f3fff;
+  --cb-pl-window-fg: var(--vimma-bright-yellow);
+  --cb-pl-chevron: polygon(
+    0 0,
+    calc(100% - 1ch) 0,
+    100% 50%,
+    calc(100% - 1ch) 100%,
+    0 100%,
+    1ch 50%
+  );
+  --cb-pl-arrow: polygon(
+    0 0,
+    calc(100% - 1ch) 0,
+    100% 50%,
+    calc(100% - 1ch) 100%,
+    0 100%
+  );
+  --cb-pl-arrow-left: polygon(1ch 0, 100% 0, 100% 100%, 1ch 100%, 0 50%);
+  --cb-pl-thin: polygon(
+    0 0,
+    1.5px 0,
+    100% 50%,
+    1.5px 100%,
+    0 100%,
+    calc(100% - 1.5px) 50%
+  );
+}
+
+/* ── Tab line // tmux status-left + window list ───────────────────────── */
+
+#vimma-tabline {
+  height: var(--cb-bar-height) !important;
+  line-height: var(--cb-bar-height) !important;
+}
+
+#vimma-tabline::before {
+  content: "👽";
+  flex: none;
+  padding-inline: 1ch 2ch;
+  background-color: var(--vimma-yellow);
+  color: var(--cb-pl-void);
+  clip-path: var(--cb-pl-arrow);
+}
+
+.vimma-tabline-list {
+  margin-inline-start: calc(var(--cb-pl-gap) - 1ch);
+}
+
+.vimma-tabline-more[data-side="before"] {
+  padding-inline-start: 1.5ch;
+}
+
+.vimma-tabline-tab {
+  padding-inline: 2ch !important;
+  background-color: var(--cb-pl-window);
+  color: var(--cb-pl-window-fg);
+  clip-path: var(--cb-pl-chevron);
+
+  & + & {
+    margin-inline-start: calc(var(--cb-pl-gap) - 1ch);
+  }
+
+  &[current] {
+    background-color: var(--vimma-cyan) !important;
+    color: var(--vimma-text-magenta) !important;
+    font-style: italic;
+    font-weight: normal !important;
+
+    & .vimma-tabline-number {
+      color: var(--vimma-text-magenta) !important;
+    }
+
+    & .vimma-tabline-number::after {
+      background-color: var(--cb-pl-window);
+    }
+  }
+
+  &[asleep]:not([current]) {
+    color: var(--vimma-fg-light) !important;
+  }
+}
+
+.vimma-tabline-number {
+  color: var(--cb-pl-window-fg) !important;
+}
+
+/* tmux's thin  between #I and #W, drawn over the space between them. */
+.vimma-tabline-tab:has(.vimma-tabline-name) .vimma-tabline-number::after {
+  content: "";
+  display: inline-block;
+  vertical-align: top;
+  width: 1ch;
+  height: var(--cb-bar-height);
+  margin-inline: 1ch 0;
+  background-color: var(--cb-pl-void);
+  clip-path: var(--cb-pl-thin);
+}
+
+/* ── Status bar // mode  workspace  prefix  ...  url ──────────────── */
+
+#vimma-statusbar {
+  padding-inline: 0 !important;
+}
+
+.vimma-sb-segment[data-segment="mode"] {
+  padding-inline: 1ch 2ch !important;
+  clip-path: var(--cb-pl-arrow);
+}
+
+.vimma-sb-segment[data-segment="workspace"] {
+  padding-inline: 2ch !important;
+  background-color: var(--vimma-yellow);
+  color: #000000 !important;
+  clip-path: var(--cb-pl-chevron);
+}
+
+.vimma-sb-segment[data-segment="mode"]
+  ~ .vimma-sb-segment[data-segment="workspace"] {
+  margin-inline-start: calc(var(--cb-pl-gap) - 1ch) !important;
+}
+
+/* Vimma puts pending keys before the workspace; flex order moves them after
+ * it. Margins still follow DOM order, so the notch overlap is set by hand. */
+.vimma-sb-segment[data-segment="mode"],
+.vimma-sb-segment[data-segment="workspace"] {
+  order: -2;
+}
+
+.vimma-sb-segment[data-segment="pending"] {
+  order: -1;
+}
+
+.vimma-sb-segment[data-segment="pending"].vimma-sb-badge {
+  margin-inline-start: calc(var(--cb-pl-gap) - 1ch) !important;
+  padding-inline: 2ch !important;
+  background-color: var(--vimma-cyan) !important;
+  color: #000000 !important;
+  clip-path: var(--cb-pl-chevron);
+}
+
+.vimma-sb-right > .vimma-sb-segment[data-segment="url"]:last-child {
+  padding-inline: 2ch 1ch;
+  background-color: var(--vimma-selection);
+  clip-path: var(--cb-pl-arrow-left);
+}
