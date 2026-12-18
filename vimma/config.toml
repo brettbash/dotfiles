@@ -44,9 +44,11 @@ resize_mode = ["prefix+shift+r"]
 edit_config = ["prefix+shift+e"]
 
 # tmux: prefix t opens the session picker; here it's the workspace picker.
-# Temporary-container tabs (default prefix t) move to prefix ctrl+t.
+# Temporary-container tabs move to prefix ctrl+t, temporary-container panes
+# (default prefix t) to prefix ctrl+shift+t.
 workspace_picker = ["prefix+w", "prefix+t"]
 temporary_tab = ["prefix+ctrl+t"]
+temporary_pane = ["prefix+ctrl+shift+t"]
 
 # Zen's ^⌘I opens the developer tools; Firefox's keys stay as backups
 devtools = ["ctrl+meta+i", "ctrl+shift+i", "f12"]
